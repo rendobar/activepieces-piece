@@ -17,6 +17,7 @@ Installing custom pieces is a paid feature on Activepieces Cloud.
 You will need a Rendobar API key from [app.rendobar.com](https://app.rendobar.com).
 Source and issues live at
 [github.com/rendobar/activepieces-piece](https://github.com/rendobar/activepieces-piece).
+If calls start failing, check [status.rendobar.com](https://status.rendobar.com).
 
 ## Actions
 
