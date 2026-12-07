@@ -1,6 +1,7 @@
 # Version bumps and the CHANGELOG, matching how rendobar/cli and rendobar/mcp
 # release. It opens a release PR; merging that PR pushes the tag that
-# publish.yml reacts to. Nothing publishes without a human merging.
+# publish.yml reacts to. The release PR merges itself once CI passes, unless the
+# release is breaking: then it is labelled `breaking` and the owner merges it.
 name: release-please
 
 on:
@@ -15,8 +16,12 @@ permissions:
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    outputs:
+      prs_created: ${{ steps.release.outputs.prs_created }}
+      prs: ${{ steps.release.outputs.prs }}
     steps:
       - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        id: release
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
@@ -25,3 +30,12 @@ jobs:
           # created and publish.yml would never run. rendobar/mcp uses the same
           # secret for the same reason.
           token: ${{ secrets.ORG_AUTOMATION_PAT }}
+  automerge:
+    needs: release-please
+    if: needs.release-please.outputs.prs_created == 'true'
+    permissions: {}
+    uses: rendobar/.github/.github/workflows/release-automerge.yml@main
+    with:
+      prs: ${{ needs.release-please.outputs.prs }}
+    secrets:
+      token: ${{ secrets.ORG_AUTOMATION_PAT }}
