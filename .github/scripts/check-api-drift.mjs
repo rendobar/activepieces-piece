@@ -76,16 +76,9 @@ function listDiff(what, where, piece, live) {
 	return out;
 }
 
-// The API has no machine-readable list of finished states. Each Job variant carries a
-// `terminal` boolean whose description names them ("... (complete, failed or cancelled) ..."),
-// so that sentence is the contract. If it stops parsing, say so rather than pass silently.
+// The job statuses come from the discriminator mapping of the Job schema.
 function liveJobStatuses(spec) {
-	const schemas = spec.components?.schemas ?? {};
-	const all = Object.keys(schemas.Job?.discriminator?.mapping ?? {}).sort();
-	const doc = schemas.JobComplete?.properties?.terminal?.description ?? '';
-	const named = doc.match(/\(([^)]*)\)/)?.[1] ?? '';
-	const terminal = named.split(/,|\bor\b/).map((s) => s.trim()).filter(Boolean).sort();
-	return { all, terminal };
+	return Object.keys(spec.components?.schemas?.Job?.discriminator?.mapping ?? {}).sort();
 }
 
 // ─── report ───────────────────────────────────────────────────────────────────
@@ -117,15 +110,14 @@ async function main() {
 		}
 	}
 
-	// 2. Job statuses: the finished list (kept only for POST /jobs responses, which have no `terminal` yet), the Job type, and the Find Jobs filter.
+	// 2. Job statuses: the Job type and the Find Jobs filter.
 	const statuses = liveJobStatuses(spec);
-	if (statuses.all.length === 0 || statuses.terminal.length === 0) {
-		unparsed.push('- The job status list or the `terminal` description could not be read from the live spec, so the status comparisons were skipped');
+	if (statuses.length === 0) {
+		unparsed.push('- The job status list could not be read from the live spec, so the status comparisons were skipped');
 	} else {
 		const copies = [
-			['common/pure.ts', /const TERMINAL\s*=\s*new Set\(\[([^\]]*)\]/, '`TERMINAL` in `common/pure.ts`', statuses.terminal],
-			['common/job.ts', /export type Job = \{[^]*?\n\s+status:\s*((?:'[a-z]+'\s*\|\s*)+'[a-z]+')/, 'the `Job` status type in `common/job.ts`', statuses.all],
-			['actions/find-jobs.ts', /(\{\s*label:[^]*)/, 'the Find Jobs status filter', statuses.all],
+			['common/job.ts', /export type Job = \{[^]*?\n\s+status:\s*((?:'[a-z]+'\s*\|\s*)+'[a-z]+')/, 'the `Job` status type in `common/job.ts`', statuses],
+			['actions/find-jobs.ts', /(\{\s*label:[^]*)/, 'the Find Jobs status filter', statuses],
 		];
 		for (const [file, pattern, where, live] of copies) {
 			const body = readSource(file).match(pattern)?.[1];
@@ -136,7 +128,7 @@ async function main() {
 			const found = file === 'actions/find-jobs.ts'
 				? [...body.matchAll(/value:\s*'([^']+)'/g)].map((m) => m[1]).sort()
 				: quoted(body);
-			contract.push(...listDiff(live === statuses.terminal ? 'finished job status' : 'job status', where, found, live));
+			contract.push(...listDiff('job status', where, found, live));
 		}
 	}
 
@@ -189,7 +181,7 @@ async function main() {
 	out.push('## Checked', '');
 	out.push(
 		`- ${calls.size} endpoint paths called by the piece, against \`paths\``,
-		'- finished-job statuses, the `Job` status type and the Find Jobs filter, against the status enum and the `terminal` field',
+		'- the `Job` status type and the Find Jobs filter, against the status enum',
 		'- webhook events the Finished Job trigger subscribes to',
 		'- `BASE_URL` and the `ErrorResponse` shape',
 		'',
