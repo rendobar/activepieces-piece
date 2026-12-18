@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/rendobar/activepieces-piece/compare/v0.2.1...v0.2.2) (2026-12-18)
+
+
+### Performance Improvements
+
+* let the API hold job polls and finish on job.terminal ([#64](https://github.com/rendobar/activepieces-piece/issues/64)) ([795ff63](https://github.com/rendobar/activepieces-piece/commit/795ff6320cff7073ca0480795c6d3f26afaed637))
+
 ## [0.2.1](https://github.com/rendobar/activepieces-piece/compare/v0.2.0...v0.2.1) (2026-09-13)
 
 

@@ -1,6 +1,6 @@
 {
   "name": "@rendobar/piece-rendobar",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Run FFmpeg commands, compose, compress and caption videos, and generate, edit or upscale images in Activepieces flows",
   "license": "MIT",
   "homepage": "https://rendobar.com",
