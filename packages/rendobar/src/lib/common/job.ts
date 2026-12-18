@@ -22,6 +22,8 @@ export type Job = {
   id: string;
   type: string;
   status: 'waiting' | 'dispatched' | 'running' | 'complete' | 'failed' | 'cancelled';
+  /** True once the job has ended, whichever way. Stop waiting on this, not on a list of statuses. */
+  terminal: boolean;
   source?: string | null;
   client?: string | null;
   mediaType?: string | null;
@@ -49,13 +51,6 @@ export type Job = {
   };
   deliveries?: JobDelivery[];
 };
-
-/** A job stops changing in exactly these three states. */
-export const TERMINAL_STATUSES = ['complete', 'failed', 'cancelled'] as const;
-
-export function isTerminal(status: string): boolean {
-  return (TERMINAL_STATUSES as readonly string[]).includes(status);
-}
 
 /**
  * One job as a flat row of primitives, per the output-quality rules: every
@@ -124,25 +119,30 @@ export { jobIdFromEnvelope, requireJobId, type WebhookEnvelope } from './pure';
 export { JOB_OUTPUT_SCHEMA } from './output-schemas';
 import { requireJobId } from './pure';
 
-export async function getJobById(accessToken: string, jobId: string): Promise<Job> {
+/** The API holds a `wait` request for at most this long. */
+const MAX_HOLD_SECONDS = 45;
+
+/** `holdSeconds` asks the API to hold the response until the job ends or the time runs out. */
+export async function getJobById(accessToken: string, jobId: string, holdSeconds = 0): Promise<Job> {
+  const path = `/jobs/${encodeURIComponent(requireJobId(jobId))}`;
   const response = await rendobar<{ data: Job }>(
     accessToken,
     HttpMethod.GET,
-    `/jobs/${encodeURIComponent(requireJobId(jobId))}`,
+    holdSeconds > 0 ? `${path}?wait=${holdSeconds}` : path,
+    undefined,
+    // The http client has no timeout of its own; this one outlasts the hold.
+    holdSeconds > 0 ? (holdSeconds + 15) * 1000 : undefined,
   );
   return response.data;
 }
 
 /**
- * Poll until the job stops changing or the budget runs out.
+ * Wait until the job ends or the budget runs out, letting the API do the
+ * waiting: each read is held for up to 45 seconds and returns the moment the
+ * job ends, so a one-minute job costs two requests.
  *
- * Rendobar has no server-side long-poll on REST, so waiting is the caller's
- * job. The interval starts short because most FFmpeg work finishes in seconds,
- * and backs off to 5s so a long render does not spend the flow's whole request
- * budget on polling.
- *
- * Returns whatever the last read saw. A caller that still finds a non-terminal
- * status has hit its own deadline, not an error: the job keeps running on
+ * Returns whatever the last read saw. A caller that still finds the job not
+ * `terminal` has hit its own deadline, not an error: the job keeps running on
  * Rendobar and can be picked up later by the Finished Job trigger.
  */
 export async function waitForJob(
@@ -151,15 +151,11 @@ export async function waitForJob(
   maxWaitMs: number,
 ): Promise<Job> {
   const deadline = Date.now() + maxWaitMs;
-  let delay = 1000;
-  let job = await getJobById(accessToken, jobId);
-
-  while (!isTerminal(job.status) && Date.now() + delay < deadline) {
-    await new Promise((resolve) => setTimeout(resolve, delay));
-    delay = Math.min(delay * 1.5, 5000);
-    job = await getJobById(accessToken, jobId);
+  for (;;) {
+    const remainingSeconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    const job = await getJobById(accessToken, jobId, Math.min(MAX_HOLD_SECONDS, remainingSeconds));
+    if (job.terminal || Date.now() >= deadline) return job;
   }
-  return job;
 }
 
 /**

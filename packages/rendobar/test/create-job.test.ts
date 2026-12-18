@@ -57,6 +57,7 @@ const DONE = {
       id: 'job_1',
       type: 'ffmpeg',
       status: 'complete',
+      terminal: true,
       output: { file: { url: 'https://cdn/x.mp4' } },
     },
   },

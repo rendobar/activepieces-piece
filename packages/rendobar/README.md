@@ -50,6 +50,8 @@ bound by the flow run timeout.
 If this Activepieces cannot be reached from the internet, there is nowhere to
 call back to, so the step falls back to polling and `Maximum Wait (seconds)`
 applies. That is the only case where the wait is bounded by the run timeout.
+Rendobar holds each status request open for up to 45 seconds, so a job that
+runs a minute costs two requests.
 
 ## Files
 

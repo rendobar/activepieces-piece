@@ -4,7 +4,6 @@ import { rendobarAuth } from '../auth';
 import { rendobar } from '../common/client';
 import {
   getJobById,
-  isTerminal,
   toJobRow,
   JOB_OUTPUT_SCHEMA,
   type Job,
@@ -139,7 +138,7 @@ export const finishedJob = createTrigger({
     // GET /jobs (the list) omits deliveries, so this reports the column as not
     // available rather than claiming an empty list.
     return page.data
-      .filter((job) => isTerminal(job.status))
+      .filter((job) => job.terminal)
       .map((job) => ({ ...toJobRow(job), deliveries: null }));
   },
 });

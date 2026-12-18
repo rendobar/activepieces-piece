@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 import { httpClient, type HttpMethod } from '@activepieces/pieces-common';
 
-export type Sent = { method: HttpMethod; url: string; body?: unknown };
+export type Sent = { method: HttpMethod; url: string; body?: unknown; timeout?: number };
 
 /**
  * Replaces the piece's one HTTP seam. Every request is recorded, and `reply`
@@ -10,8 +10,8 @@ export type Sent = { method: HttpMethod; url: string; body?: unknown };
  */
 export function stubApi(reply: (sent: Sent) => { status: number; body?: unknown } | Error): Sent[] {
   const sent: Sent[] = [];
-  vi.spyOn(httpClient, 'sendRequest').mockImplementation(async (request: { method: HttpMethod; url: string; body?: unknown }) => {
-    const record: Sent = { method: request.method, url: request.url, body: request.body };
+  vi.spyOn(httpClient, 'sendRequest').mockImplementation(async (request: { method: HttpMethod; url: string; body?: unknown; timeout?: number }) => {
+    const record: Sent = { method: request.method, url: request.url, body: request.body, timeout: request.timeout };
     sent.push(record);
     const out = reply(record);
     if (out instanceof Error) throw out;

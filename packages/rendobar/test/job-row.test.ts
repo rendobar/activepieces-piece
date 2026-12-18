@@ -7,11 +7,11 @@ describe('toJobRow deliveries', () => {
       { storageId: 'prod-media', status: 'delivered' as const, path: 'exports/clip.mp4', url: 'https://media.example.com/exports/clip.mp4' },
       { storageId: 'archive', status: 'failed' as const, reason: 'destination_denied' },
     ];
-    expect(toJobRow({ id: 'job_1', type: 'ffmpeg', status: 'complete', deliveries }).deliveries).toEqual(deliveries);
+    expect(toJobRow({ id: 'job_1', type: 'ffmpeg', status: 'complete', terminal: true, deliveries }).deliveries).toEqual(deliveries);
   });
 
   it('is an empty list for a job that named no destinations, so columns stay consistent', () => {
-    expect(toJobRow({ id: 'job_1', type: 'ffmpeg', status: 'complete' }).deliveries).toEqual([]);
+    expect(toJobRow({ id: 'job_1', type: 'ffmpeg', status: 'complete', terminal: true }).deliveries).toEqual([]);
   });
 
   it('labels the list in the builder', () => {
