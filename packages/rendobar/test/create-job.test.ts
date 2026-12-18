@@ -49,7 +49,7 @@ function context(props: Record<string, unknown> = {}, resumeUrl: string = RESUME
   return { ctx, paused };
 }
 
-const ACCEPTED = { status: 201, body: { data: { id: 'job_1', status: 'waiting' } } };
+const ACCEPTED = { status: 201, body: { data: { id: 'job_1', status: 'waiting', terminal: false } } };
 const DONE = {
   status: 200,
   body: {
@@ -84,7 +84,7 @@ describe('waiting', () => {
     // resume this waitpoint and the flow would hang for its full 30 days.
     const sent = stubApi((r) =>
       isPost(r)
-        ? { status: 200, body: { data: { id: 'job_1', status: 'waiting', idempotent: true } } }
+        ? { status: 200, body: { data: { id: 'job_1', status: 'waiting', terminal: false, idempotent: true } } }
         : DONE,
     );
     const { ctx, paused } = context();
@@ -99,7 +99,7 @@ describe('waiting', () => {
     // Its callback is dispatched from the same request that answered us, so it
     // can land before the run is even marked paused.
     const sent = stubApi((r) =>
-      isPost(r) ? { status: 200, body: { data: { id: 'job_1', status: 'complete' } } } : DONE,
+      isPost(r) ? { status: 200, body: { data: { id: 'job_1', status: 'complete', terminal: true } } } : DONE,
     );
     const { ctx, paused } = context({ jobType: 'qr.generate' });
 

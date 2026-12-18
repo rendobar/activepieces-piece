@@ -95,11 +95,7 @@ export function isPubliclyReachable(url: string): boolean {
 }
 
 /** The `data` of a `POST /jobs` response, as far as the pause decision cares. */
-export type SubmitData = { id: string; status?: string; idempotent?: boolean };
-
-// shortcut: POST /jobs responses carry no `terminal` field yet, so this reads the status. An upcoming
-// API change adds `terminal` to them; read it here then and drop the list.
-const TERMINAL = new Set(['complete', 'failed', 'cancelled']);
+export type SubmitData = { id: string; terminal: boolean; idempotent?: boolean };
 
 /**
  * Whether a callback is still coming for THIS submission.
@@ -115,8 +111,7 @@ const TERMINAL = new Set(['complete', 'failed', 'cancelled']);
  */
 export function callbackStillComing(data: SubmitData): boolean {
   if (data.idempotent === true) return false;
-  if (typeof data.status === 'string' && TERMINAL.has(data.status)) return false;
-  return true;
+  return !data.terminal;
 }
 
 // ── Callback body ───────────────────────────────────────────────────────────

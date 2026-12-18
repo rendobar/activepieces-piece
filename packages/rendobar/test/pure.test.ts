@@ -132,27 +132,21 @@ describe("callback reachability", () => {
 
 describe("whether a callback is still coming", () => {
   it("says yes for an ordinary accepted job", () => {
-    expect(callbackStillComing({ id: "job_1", status: "waiting" })).toBe(true);
+    expect(callbackStillComing({ id: "job_1", terminal: false })).toBe(true);
   });
 
   it("says no on an idempotent hit", () => {
     // The key matched a job submitted earlier, which carries the EARLIER call's
     // callback URL. Rendobar resumes that waitpoint, not this one, so pausing
     // here would hang for the waitpoint's full 30 days.
-    expect(callbackStillComing({ id: "job_1", status: "waiting", idempotent: true })).toBe(false);
+    expect(callbackStillComing({ id: "job_1", terminal: false, idempotent: true })).toBe(false);
   });
 
-  it.each(["complete", "failed", "cancelled"])("says no for a job already %s", (status) => {
+  it("says no for a job that already ended", () => {
     // A sync job type ran inline. Its callback is dispatched from the same
     // request that answered us, so it can land before the run is even marked
     // paused, and a resume that arrives first is lost.
-    expect(callbackStillComing({ id: "job_1", status })).toBe(false);
-  });
-
-  it("says yes when the response omits a status", () => {
-    // Absent is not terminal. Defaulting the other way would silently disable
-    // pausing for every job the moment the field were renamed.
-    expect(callbackStillComing({ id: "job_1" })).toBe(true);
+    expect(callbackStillComing({ id: "job_1", terminal: true })).toBe(false);
   });
 });
 
