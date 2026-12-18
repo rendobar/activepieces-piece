@@ -97,6 +97,8 @@ export function isPubliclyReachable(url: string): boolean {
 /** The `data` of a `POST /jobs` response, as far as the pause decision cares. */
 export type SubmitData = { id: string; status?: string; idempotent?: boolean };
 
+// shortcut: POST /jobs responses carry no `terminal` field yet, so this reads the status. An upcoming
+// API change adds `terminal` to them; read it here then and drop the list.
 const TERMINAL = new Set(['complete', 'failed', 'cancelled']);
 
 /**

@@ -23,6 +23,7 @@ export async function rendobar<T>(
   method: HttpMethod,
   path: string,
   body?: unknown,
+  timeoutMs?: number,
 ): Promise<T> {
   try {
     const response = await httpClient.sendRequest<T>({
@@ -35,6 +36,8 @@ export async function rendobar<T>(
       // version is what makes a bug report say WHICH piece build produced it.
       headers: { 'X-Rendobar-Client': `activepieces/${PIECE_VERSION}` },
       ...(body === undefined ? {} : { body }),
+      // The http client sets no timeout of its own. Only a held request needs one.
+      ...(timeoutMs === undefined ? {} : { timeout: timeoutMs }),
     });
     return response.body;
   } catch (error) {

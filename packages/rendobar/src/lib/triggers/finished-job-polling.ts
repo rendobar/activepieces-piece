@@ -8,7 +8,7 @@ import {
 import { DedupeStrategy, Polling, pollingHelper, HttpMethod } from '@activepieces/pieces-common';
 import { rendobarAuth } from '../auth';
 import { rendobar } from '../common/client';
-import { isTerminal, toJobRow, type Job, JOB_OUTPUT_SCHEMA } from '../common/job';
+import { toJobRow, type Job, JOB_OUTPUT_SCHEMA } from '../common/job';
 import { FINISHED_JOB_SAMPLE } from './sample';
 
 /**
@@ -66,7 +66,7 @@ const polling: Polling<
     );
 
     return page.data
-      .filter((job) => isTerminal(job.status) && job.completedAt != null)
+      .filter((job) => job.terminal && job.completedAt != null)
       .map((job) => ({
         // The event is the job FINISHING, so dedupe on completedAt. Keying on
         // createdAt would replay a long render that was submitted before the
