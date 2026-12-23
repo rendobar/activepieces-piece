@@ -68,10 +68,11 @@ export function isPubliclyReachable(url: string): boolean {
   }
   if (parsed.protocol !== 'https:') return false;
 
-  const host = parsed.hostname.toLowerCase();
+  const host = parsed.hostname.toLowerCase().replace(/\.+$/, '');
   return (
     ![
       /^localhost$/,
+      /^[^.[]+$/, // one label, such as a Docker container name: only a private network resolves it
       /^127\./,
       /^10\./,
       /^172\.(1[6-9]|2\d|3[01])\./,
@@ -83,6 +84,7 @@ export function isPubliclyReachable(url: string): boolean {
       /^\[fe80:/,
       /\.internal$/,
       /\.local$/,
+      /\.(lan|home|corp|private|intranet|localdomain|home\.arpa)$/, // private network names (RFC 6762 appendix G, RFC 8375)
       /^169\.254\./, // cloud metadata (AWS/GCP/Azure)
       /^100\.100\./, // Alibaba metadata
       // IPv4-mapped IPv6. The URL parser canonicalises these to hex groups, so
