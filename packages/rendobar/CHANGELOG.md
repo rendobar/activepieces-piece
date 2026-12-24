@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.3](https://github.com/rendobar/activepieces-piece/compare/v0.2.2...v0.2.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* poll instead of pausing on private network resume URLs ([#70](https://github.com/rendobar/activepieces-piece/issues/70)) ([4480111](https://github.com/rendobar/activepieces-piece/commit/44801116d92833e25ac169bf667f3af7b08563da))
+
 ## [0.2.2](https://github.com/rendobar/activepieces-piece/compare/v0.2.1...v0.2.2) (2026-12-18)
 
 
