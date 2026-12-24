@@ -100,6 +100,11 @@ describe("callback reachability", () => {
     ["IPv6 loopback", "https://[::1]/r"],
     [".internal", "https://ap.corp.internal/r"],
     [".local", "https://ap.home.local/r"],
+    ["one-label host", "https://activepieces:8080/r"],
+    ["trailing-dot localhost", "https://localhost./r"],
+    [".lan", "https://ap.lan/r"],
+    [".home.arpa", "https://ap.home.arpa/r"],
+    [".localdomain", "https://ap.localdomain/r"],
     ["cloud metadata", "https://169.254.169.254/r"],
     ["Alibaba metadata", "https://100.100.100.200/r"],
     ["IPv4-mapped IPv6", "https://[::ffff:7f00:1]/r"],
@@ -125,6 +130,9 @@ describe("callback reachability", () => {
       "https://[fc00::1]/r", "https://[fe80::1]/r", "https://a.internal/r",
       "https://a.local/r", "https://169.254.169.254/r", "https://100.100.1.1/r",
       "https://[::ffff:a00:1]/r", "https://a.workers.dev/r", "https://a.pages.dev/r",
+      "https://ap/r", "https://ap.lan/r", "https://ap.home/r", "https://ap.corp/r",
+      "https://ap.private/r", "https://ap.intranet/r", "https://ap.localdomain/r",
+      "https://ap.home.arpa/r",
     ];
     expect(serverRejects.filter(isPubliclyReachable)).toEqual([]);
   });
